@@ -1,0 +1,7 @@
+<CodeBlock language="text" editable>
+venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.coverage
+</CodeBlock>
