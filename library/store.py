@@ -1,5 +1,4 @@
 
-from typing import Optional
 
 from library.models import Book, Copy, Loan
 
@@ -11,7 +10,7 @@ class BookRepository:
     def add(self, book: Book) -> None:
         self._books[book.isbn] = book
 
-    def get(self, isbn: str) -> Optional[Book]:
+    def get(self, isbn: str) -> Book | None:
         return self._books.get(isbn)
 
     def list(self) -> list[Book]:
@@ -25,7 +24,7 @@ class CopyRepository:
     def add(self, copy: Copy) -> None:
         self._copies[copy.copy_id] = copy
 
-    def get(self, copy_id: str) -> Optional[Copy]:
+    def get(self, copy_id: str) -> Copy | None:
         return self._copies.get(copy_id)
 
     def list(self) -> list[Copy]:
@@ -39,7 +38,7 @@ class LoanRepository:
     def add(self, loan: Loan) -> None:
         self._loans[loan.loan_id] = loan
 
-    def get(self, loan_id: str) -> Optional[Loan]:
+    def get(self, loan_id: str) -> Loan | None:
         return self._loans.get(loan_id)
 
     def list(self) -> list[Loan]:

@@ -2,11 +2,7 @@
 from datetime import date
 
 from library.models import Book, Copy, Loan
-from library.store import (
-    BookRepository,
-    CopyRepository,
-    LoanRepository
-)
+from library.store import BookRepository, CopyRepository, LoanRepository
 
 
 def test_book_repository():

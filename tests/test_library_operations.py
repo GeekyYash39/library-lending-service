@@ -3,20 +3,15 @@ from datetime import date, timedelta
 
 import pytest
 
-from library.models import Book, Copy
-from library.store import (
-    BookRepository,
-    CopyRepository,
-    LoanRepository
-)
-
 from library.library_service import (
+    BookNotFoundError,
     LibraryService,
-    NoCopyAvailableError,
-    LoanNotFoundError,
     LoanAlreadyReturnedError,
-    BookNotFoundError
+    LoanNotFoundError,
+    NoCopyAvailableError,
 )
+from library.models import Book, Copy
+from library.store import BookRepository, CopyRepository, LoanRepository
 
 
 def create_service():
@@ -60,7 +55,7 @@ def test_successful_checkout():
 
 
 def test_checkout_with_no_copies_available():
-    service, copy, loan_repo = create_service()
+    service, _copy, _loan_repo = create_service()
 
     # First checkout takes the only available copy
     service.checkout("12345", "Yash")
@@ -71,7 +66,7 @@ def test_checkout_with_no_copies_available():
 
 
 def test_successful_return():
-    service, copy, loan_repo = create_service()
+    service, copy, _loan_repo = create_service()
 
     loan = service.checkout("12345", "Yash")
 
@@ -82,7 +77,7 @@ def test_successful_return():
 
 
 def test_return_already_returned_loan():
-    service, copy, loan_repo = create_service()
+    service, _copy, _loan_repo = create_service()
 
     loan = service.checkout("12345", "Yash")
 
@@ -93,20 +88,20 @@ def test_return_already_returned_loan():
 
 
 def test_return_invalid_loan():
-    service, copy, loan_repo = create_service()
+    service, _copy, _loan_repo = create_service()
 
     with pytest.raises(LoanNotFoundError):
         service.return_copy("INVALID-ID")
 
 
 def test_checkout_invalid_isbn():
-    service, copy, loan_repo = create_service()
+    service, _copy, _loan_repo = create_service()
 
     with pytest.raises(BookNotFoundError):
         service.checkout("INVALID-ISBN", "Yash")
 
 def test_list_overdue_loans():
-    service, copy, loan_repo = create_service()
+    service, _copy, _loan_repo = create_service()
 
     loan = service.checkout("12345", "Yash")
 
@@ -120,7 +115,7 @@ def test_list_overdue_loans():
 
 
 def test_list_overdue_excludes_returned_loans():
-    service, copy, loan_repo = create_service()
+    service, _copy, _loan_repo = create_service()
 
     loan = service.checkout("12345", "Yash")
 
