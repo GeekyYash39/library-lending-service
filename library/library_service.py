@@ -2,7 +2,7 @@
 from datetime import date, timedelta
 from uuid import uuid4
 
-from library.models import Loan
+from library.models import Book, Loan
 
 
 class NoCopyAvailableError(Exception):
@@ -28,13 +28,11 @@ class LibraryService:
         self.loan_repository = loan_repository
 
     def checkout(self, isbn: str, borrower_name: str) -> Loan:
-        # Find the requested book
         book = self.book_repository.get(isbn)
 
         if book is None:
             raise BookNotFoundError(f"Book with ISBN {isbn} not found")
 
-        # Find an available copy belonging to this book
         available_copy = None
 
         for copy in self.copy_repository.list():
@@ -47,10 +45,8 @@ class LibraryService:
                 f"No available copies for ISBN {isbn}"
             )
 
-        # Mark the copy as unavailable
         available_copy.is_available = False
 
-        # Create a loan with a 14-day due date
         loan = Loan(
             loan_id=uuid4().hex,
             copy=available_copy,
@@ -63,7 +59,6 @@ class LibraryService:
         return loan
 
     def return_copy(self, loan_id: str) -> Loan:
-        # Find the loan
         loan = self.loan_repository.get(loan_id)
 
         if loan is None:
@@ -71,23 +66,17 @@ class LibraryService:
                 f"Loan with ID {loan_id} not found"
             )
 
-        # Prevent returning an already returned loan
         if loan.returned:
             raise LoanAlreadyReturnedError(
                 f"Loan {loan_id} has already been returned"
             )
 
-        # Update loan and copy status
         loan.returned = True
         loan.copy.is_available = True
 
         return loan
 
     def list_overdue(self, today: date) -> list[Loan]:
-        """
-        Return all loans whose due date has passed
-        and which have not yet been returned.
-        """
         overdue_loans = []
 
         for loan in self.loan_repository.list():
@@ -95,3 +84,33 @@ class LibraryService:
                 overdue_loans.append(loan)
 
         return overdue_loans
+
+    def search_books(self, query: str) -> list[Book]:
+        query = query.strip().lower()
+
+        if not query:
+            return []
+
+        results = []
+
+        for book in self.book_repository.list():
+            title = book.title.lower()
+            author = book.author.lower()
+
+            score = 0
+
+            if title == query:
+                score += 10
+
+            if query in title:
+                score += 5
+
+            if query in author:
+                score += 3
+
+            if score > 0:
+                results.append((score, book))
+
+        results.sort(key=lambda item: item[0], reverse=True)
+
+        return [book for score, book in results[:10]]

@@ -1,93 +1,208 @@
-
 # Library Lending Service
 
-## Overview
-
-A Python-based Library Lending Service that manages
-books, physical copies, and borrowing records.
-
-The application uses dataclasses, in-memory repositories,
-and a separate service layer to implement library
-checkout and return operations.
+A Python-based Library Lending Service developed as part of the SkillMe internship. The project manages books, copies, and borrowing operations through an in-memory data store and exposes the functionality through a REST API built using FastAPI.
 
 ## Features
 
-- Book, Copy and Loan data models.
-- In-memory storage using Python dictionaries.
-- Book and copy availability management.
-- Book checkout with a 14-day loan period.
-- Book return management.
-- Custom exception handling.
-- Overdue loan identification.
-- Unit testing using pytest.
-
-## Project Structure
-
-library-lending-service/
-│
-├── library/
-│   ├── __init__.py
-│   ├── models.py
-│   ├── store.py
-│   └── library_service.py
-│
-├── tests/
-│   ├── test_library_service.py
-│   ├── test_store.py
-│   └── test_library_operations.py
-│
-├── README.md
-├── requirements.txt
-└── .gitignore
+- Add and manage book records.
+- Manage book copies and their availability.
+- Checkout books and generate loan records.
+- Return borrowed books.
+- Track loan details and due dates.
+- Identify overdue loans.
+- Search books using relevance-based ranking.
+- Paginate book listings.
+- Handle API errors using appropriate HTTP status codes.
+- Automated unit and API testing using Pytest.
 
 ## Technologies Used
 
 - Python 3.12
-- Dataclasses
+- FastAPI
+- Uvicorn
+- Pydantic
 - Pytest
-- In-memory dictionaries
+- HTTPX
+- Git and GitHub
 
-## Installation
+## Project Structure
 
-Clone the repository:
+```text
+Library_lending_Week_1/
+│
+├── library/
+│   ├── __init__.py
+│   ├── main.py
+│   ├── models.py
+│   ├── store.py
+│   ├── library_service.py
+│   └── seed.py
+│
+├── tests/
+│   ├── test_library.py
+│   └── test_api.py
+│
+├── requirements.txt
+├── README.md
+└── .gitignore
+```
 
-git clone YOUR_GITHUB_REPOSITORY_URL
+## Installation and Setup
 
-Navigate to the project:
+### 1. Clone the repository
 
-cd Library_lending_Week_1
+```bash
+git clone https://github.com/GeekyYash39/library-lending-service.git
+cd library-lending-service
+```
 
-Create a virtual environment:
+### 2. Create a virtual environment
 
+```bash
 python -m venv venv
+```
 
-Activate on Windows:
+### 3. Activate the virtual environment
 
-venv\Scripts\activate
+Windows PowerShell:
 
-Install dependencies:
+```powershell
+.\venv\Scripts\Activate.ps1
+```
 
+### 4. Install dependencies
+
+```bash
 pip install -r requirements.txt
+```
 
-## Running Tests
+## Run the Application
 
-Run all tests:
+Start the FastAPI development server:
 
+```bash
+uvicorn library.main:app --reload
+```
+
+The API will be available at:
+
+`http://127.0.0.1:8000`
+
+### Interactive API Documentation
+
+Open the following URL in your browser:
+
+`http://127.0.0.1:8000/docs`
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/books` | Retrieve books with pagination |
+| GET | `/books/search?q=python` | Search books |
+| POST | `/checkout` | Checkout a book |
+| POST | `/return/{loan_id}` | Return a book |
+| GET | `/loans/{loan_id}` | Retrieve loan details |
+
+## API Usage Examples
+
+### 1. Get Books with Pagination
+
+```http
+GET /books?page=1&page_size=10
+```
+
+Returns the first 10 books.
+
+### 2. Search Books
+
+```http
+GET /books/search?q=python
+```
+
+Searches books by title and author using relevance-based ranking.
+
+Search ranking:
+- Exact title match: +10 points
+- Title contains query: +5 points
+- Author contains query: +3 points
+
+Results are sorted by descending relevance score, with a maximum of 10 results.
+
+### 3. Checkout a Book
+
+```http
+POST /checkout
+```
+
+Request body:
+
+```json
+{
+  "isbn": "ISBN001",
+  "borrower_name": "Test User"
+}
+```
+
+Creates a loan with a due date 14 days from checkout.
+
+### 4. Return a Book
+
+```http
+POST /return/{loan_id}
+```
+
+Returns the borrowed book and makes its copy available again.
+
+### 5. Get Loan Details
+
+```http
+GET /loans/{loan_id}
+```
+
+Retrieves the details of a particular loan.
+
+## Error Handling
+
+The API uses appropriate HTTP status codes:
+
+| Status Code | Meaning |
+|---|---|
+| 200 | Successful request |
+| 404 | Book or loan not found |
+| 409 | No available copies |
+| 422 | Invalid request parameters |
+
+## Testing
+
+Run all project tests using:
+
+```bash
 python -m pytest -v
+```
 
-## Architecture
+Run only API tests:
 
-The project follows a layered architecture:
+```bash
+python -m pytest tests/test_api.py -v
+```
 
-1. Models: Defines Book, Copy and Loan.
-2. Repositories: Manages in-memory data storage.
-3. Service: Implements checkout, return and overdue logic.
+The API test suite currently contains 10 passing tests covering checkout, book retrieval, search, error handling, and pagination.
 
-## Storage
+## Sample Data
 
-The application currently uses Python dictionaries.
-No external database or API is required.
+The application automatically loads 20 sample books and their copies when the application starts.
+
+## Future Enhancements
+
+- Database integration using SQLite or PostgreSQL.
+- User authentication and authorization.
+- Admin dashboard for library management.
+- Advanced search and filtering.
+- Deployment to a cloud platform.
 
 ## Author
 
-Kunwar Y Yashraj Singh
+**Kunwar Y Yashraj Singh**
+
+GitHub: https://github.com/GeekyYash39
