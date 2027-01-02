@@ -5,3 +5,17 @@ __pycache__/
 *.py[cod]
 .coverage
 </CodeBlock>
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+venv/
+
+# SQLite database
+*.db
+*.sqlite
+*.sqlite3
+
+# Temporary verification scripts
+check_database.py
+check_availability.py
